@@ -119,3 +119,40 @@ body {
     margin-bottom: 10px;
     padding: 8px;
 }
+
+.lista-tareas {
+    min-height: 100px; 
+    padding: 10px;     
+    background-color: rgba(0,0,0,0.02); 
+    border-radius: 8px;
+}
+
+.tarea-kanban {
+    
+    background-color: #ffffff; 
+    padding: 12px;             
+    margin-bottom: 10px;       
+    border-radius: 6px;        
+    
+    
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #d2b48c;  
+    font-size: 15px;
+    color: #333;
+    word-wrap: break-word;      
+    cursor: grab;              
+    transition: transform 0.2s, box-shadow 0.2s; /
+}
+
+
+.tarea-kanban:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); 
+    transform: translateY(-2px); 
+}
+
+
+.tarea-kanban:active {
+    cursor: grabbing; 
+    box-shadow: none; 
+    transform: rotate(2deg); 
+}

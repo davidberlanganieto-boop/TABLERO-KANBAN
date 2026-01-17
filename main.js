@@ -46,8 +46,50 @@ function generarTablero(columnas) {
         botonAñadir.className = 'boton-canva';
         botonAñadir.style.width = '100%';
 
+        function pintarTarea(texto) {
+            let nuevaTarea = document.createElement('div');
+            nuevaTarea.className = 'tarea-kanban'
+            nuevaTarea.textContent = texto;
+            nuevaTarea.draggable = true;
+
+            nuevaTarea.addEventListener('dblclick', (e) => {
+                nuevaTarea.remove();
+                const indice = columna.tareas.indexOf(texto);
+                if (indice > -1) {
+                    columnas.tareas.splice(indice,1);
+                    guardarConfiguracion(columnas);
+                }
+            })
+
+            divTareas.appendChild(nuevaTarea);
+        }
+
+        if (columna.tareas.length > 0) {
+            columna.tareas.forEach(textoGuardado => {
+                pintarTarea(textoGuardado);
+            })
+        }
+
         botonAñadir.addEventListener('click', function() {
-            alert('Aqui añadiremos la tarea: ' + inputAñadir.value);
+            let textoTarea = inputAñadir.value;
+            if (textoTarea === '') {
+                alert('No puedes añadir una tarea vacia.');
+                return;
+            }
+
+            if (columna.limite > 0 && divTareas.children.length >= columna.limite ) {
+                alert ('Has alcanzado el limite de tareas en esta columna (' + columna.limite + ').')
+                return;
+            }
+
+            columna.tareas.push(inputAñadir.value); //GUARDAR EN MEMORIA
+
+            guardarConfiguracion(columnas); //GUARDAR EN LOCALSTORAGE
+
+            pintarTarea(inputAñadir.value); 
+
+            inputAñadir.value = '';
+            
         });
 
         divColumna.appendChild(titulo);
@@ -114,7 +156,8 @@ botonConfigurar.addEventListener('click', (e) => {
                 columnasConfig.push ({
                     id: index,
                     nombre: nombreVal,
-                    limite: parseInt(tamañoVal) || 0 //si no pone nada asumimos el 0
+                    limite: parseInt(tamañoVal) || 0, //si no pone nada asumimos el 0
+                    tareas: []
                 });
             });
 
@@ -131,5 +174,12 @@ botonConfigurar.addEventListener('click', (e) => {
     }
 });
 
+document.addEventListener('DOMContentLoaded', () => {
+    const datosGuardados = localStorage.getItem('kanban_config');
 
-//crear funcion que guarde cosas en memoria y la llamemos todo el rato
+    if (datosGuardados) {
+        const columnasRecuperadas =JSON.parse(datosGuardados);
+        generarTablero(columnasRecuperadas);
+    }
+})
+
