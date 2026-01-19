@@ -2,6 +2,9 @@ const numeroColumnas = document.getElementById('numero');
 const botonConfigurar = document.querySelector('.boton-canva');
 const contenedorConfiguracion = document.getElementById('contenedor-configuracion');
 
+let tareaArrastrada = null;
+let columnaOrigen = null;
+
 
 function guardarConfiguracion(datosColumnas) {
     localStorage.setItem('kanban_config', JSON.stringify(datosColumnas));   
@@ -33,6 +36,29 @@ function generarTablero(columnas) {
         divTareas.className = 'lista-tareas'
         divTareas.id = `columna-${columna.id}`;
         divTareas.style.minHeight = '50px';
+
+        divTareas.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        })
+
+        divTareas.addEventListener('drop', (e) => {
+            e.preventDefault();
+
+            if (columnaOrigen === columna) {
+                return;
+            }
+
+            columna.tareas.push(tareaArrastrada);
+
+            let indice = columnaOrigen.tareas.indexOf(tareaArrastrada);
+            if (indice > -1) {
+                columnaOrigen.tareas.splice(indice, 1);
+                
+            }
+            guardarConfiguracion(columnas);
+            generarTablero(columnas);
+
+        })
         
         let inputAñadir = document.createElement('input');
         inputAñadir.type = 'text';
@@ -52,11 +78,16 @@ function generarTablero(columnas) {
             nuevaTarea.textContent = texto;
             nuevaTarea.draggable = true;
 
+            nuevaTarea.addEventListener('dragstart', (e) => {
+                tareaArrastrada = texto;
+                columnaOrigen = columna;
+            })
+
             nuevaTarea.addEventListener('dblclick', (e) => {
                 nuevaTarea.remove();
                 const indice = columna.tareas.indexOf(texto);
                 if (indice > -1) {
-                    columnas.tareas.splice(indice,1);
+                    columna.tareas.splice(indice, 1);
                     guardarConfiguracion(columnas);
                 }
             })
