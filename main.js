@@ -1,6 +1,7 @@
 const numeroColumnas = document.getElementById('numero');
 const botonConfigurar = document.querySelector('.boton-canva');
 const contenedorConfiguracion = document.getElementById('contenedor-configuracion');
+const botonReiniciar = document.getElementById('boton-reiniciar')
 
 let tareaArrastrada = null;
 let columnaOrigen = null;
@@ -21,6 +22,31 @@ function generarTablero(columnas) {
 
     const tablero = document.getElementById('tablero');
     tablero.innerHTML = '';
+
+    if (!document.getElementById('boton-reiniciar-dinamico')) {
+        let btnReiniciar = document.createElement('button');
+        btnReiniciar.id = 'boton-reiniciar-dinamico';
+        btnReiniciar.textContent = '🗑️ Reiniciar Tablero';
+        btnReiniciar.className = 'boton-canva';
+        
+        
+        btnReiniciar.style.backgroundColor = '#d9534f'; 
+        btnReiniciar.style.marginBottom = '20px';
+        btnReiniciar.style.display = 'block';
+        btnReiniciar.style.marginLeft = 'auto'; 
+        btnReiniciar.style.marginRight = 'auto';
+
+        
+        btnReiniciar.addEventListener('click', () => {
+            if (confirm("Estas seguro de reinicar el tablero?")) {
+                localStorage.removeItem('kanban_config');
+                location.reload();
+            }
+        });
+
+        
+        tablero.parentNode.insertBefore(btnReiniciar, tablero);
+    }
 
     columnas.forEach(columna => {
         let divColumna = document.createElement('div');
@@ -204,6 +230,8 @@ botonConfigurar.addEventListener('click', (e) => {
         })
     }
 });
+
+
 
 document.addEventListener('DOMContentLoaded', () => {
     const datosGuardados = localStorage.getItem('kanban_config');
